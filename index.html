@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Valentine Game</title>
+
+<style>
+:root {
+  --window-bg: #ffd6e7;
+  --pink1: #ff8cb8;
+  --pink2: #ff5fa2;
+  --pink3: #ffb6d5;
+
+  --heart-size: 28px;
+  --heart-gap: 4px;
+  --x-size: 55px;
+
+  --pixel-size: 8px;
+  --border-main: #ff8cb8;
+  --border-dark: #ff5fa2;
+  --border-light: #ffb6d5;
+
+  --character-size: 45vh;
+  --character-x: 0px;
+  --character-y: -50px;
+
+  --heart-offset-x: -30px;
+  --heart-offset-y: 0px;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: "Press Start 2P", monospace;
+}
+
+body {
+  margin: 0;
+  background: #ffe6f0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* FLOATING HEARTS */
+.hearts-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.heart {
+  position: absolute;
+  font-size: 14px;
+  opacity: 0.25;
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(110vh); }
+  to { transform: translateY(-20vh); }
+}
+
+/* WINDOW */
+.window {
+  width: 92vw;
+  max-width: 1400px;
+  height: 80vh;
+  max-height: 800px;
+  padding: 30px 60px;
+  background: var(--window-bg);
+  image-rendering: pixelated;
+  box-shadow:
+    0 0 0 var(--pixel-size) var(--border-main),
+    var(--pixel-size) var(--pixel-size) 0 var(--pixel-size) var(--border-dark),
+    calc(var(--pixel-size) * 2) calc(var(--pixel-size) * 2) 0 var(--pixel-size) var(--border-light);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+
+/* TOP BAR */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top-hearts img {
+  width: var(--heart-size);
+  margin-right: var(--heart-gap);
+  image-rendering: pixelated;
+}
+
+.top-controls img {
+  width: var(--x-size);
+  cursor: pointer;
+}
+
+/* CHARACTER */
+.character {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.character-gif {
+  max-height: var(--character-size);
+  transform: translate(var(--character-x), var(--character-y));
+  image-rendering: pixelated;
+}
+
+/* BUTTONS */
+.buttons {
+  position: absolute;
+  bottom: 150px;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.btn {
+  position: absolute;
+  background: none;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.btn img {
+  width: 240px;
+}
+
+.btn:first-child { left: 20px; }
+.btn:last-child { right: 20px; }
+
+/* ERROR */
+#error {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  z-index: 9998;
+  justify-content: center;
+  align-items: center;
+}
+
+.error-box {
+  background: #ffd6e7;
+  padding: 30px;
+  box-shadow:
+    0 0 0 4px #ff8cb8,
+    4px 4px 0 4px #ff5fa2;
+  text-align: center;
+  animation: shake 0.4s infinite;
+}
+
+@keyframes shake {
+  0% { transform: translate(0); }
+  25% { transform: translate(-3px, 2px); }
+  50% { transform: translate(3px, -2px); }
+  75% { transform: translate(-2px, -3px); }
+}
+
+/* JUMPSCARE */
+#jumpscare {
+  position: fixed;
+  inset: 0;
+  background: black;
+  z-index: 9999;
+  display: none;
+}
+
+#jumpscare video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* HEART LOSS ANIMATION */
+#heart-loss {
+  position: fixed;
+  inset: 0;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+#heart-loss span {
+  font-size: 200px;
+  animation: heartBreak 1.2s ease-out forwards;
+  filter: drop-shadow(0 0 25px #ff5fa2);
+}
+
+@keyframes heartBreak {
+  0% { transform: scale(0); opacity: 0; }
+  35% { transform: scale(1.3); opacity: 1; }
+  70% { transform: scale(1); }
+  100% { transform: scale(0.4) translateY(120px); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="hearts-bg"></div>
+
+<audio id="calm" src="calm.mp3" loop autoplay muted></audio>
+<audio id="click" src="click.mp3"></audio>
+<audio id="scream" src="scream.mp3"></audio>
+
+<div id="error">
+  <div class="error-box">
+    <p>⚠ SYSTEM ERROR ⚠</p>
+    <p>UNEXPECTED RESPONSE</p>
+    <p>PLEASE WAIT...</p>
+  </div>
+</div>
+
+<div id="jumpscare">
+  <video id="jumpscare-video" src="jumpscare.mp4"></video>
+</div>
+
+<div id="heart-loss"><span>💔</span></div>
+
+<div class="window">
+  <div class="top-bar">
+    <div class="top-hearts">
+      <img src="pixel-heart.png">
+      <img src="pixel-heart.png">
+      <img src="pixel-heart.png">
+      <img src="pixel-heart.png">
+      <img src="pixel-heart.png">
+    </div>
+    <div class="top-controls">
+      <img src="close.png" id="closeBtn">
+    </div>
+  </div>
+
+  <div class="character">
+    <img src="character.gif" class="character-gif">
+  </div>
+
+  <div class="buttons">
+    <button class="btn" onclick="yes()"><img src="yes-button.png"></button>
+    <button class="btn" onclick="no()"><img src="no-button.png"></button>
+  </div>
+</div>
+
+<script>
+/* FLOATING HEARTS */
+const heartsBg = document.querySelector(".hearts-bg");
+for (let i = 0; i < 40; i++) {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "💜";
+  h.style.left = Math.random() * 100 + "vw";
+  h.style.animationDuration = 10 + Math.random() * 15 + "s";
+  h.style.animationDelay = Math.random() * 10 + "s";
+  heartsBg.appendChild(h);
+}
+
+/* AUDIO */
+const calm = document.getElementById("calm");
+const click = document.getElementById("click");
+const scream = document.getElementById("scream");
+
+document.addEventListener("click", () => {
+  calm.muted = false;
+  calm.play().catch(() => {});
+}, { once: true });
+
+/* HEART SYSTEM */
+const topHearts = document.querySelector(".top-hearts");
+let heartsLeft = topHearts.children.length;
+const heartLoss = document.getElementById("heart-loss");
+
+/* GAME ELEMENTS */
+const errorBox = document.getElementById("error");
+const jumpscare = document.getElementById("jumpscare");
+const video = document.getElementById("jumpscare-video");
+
+function yes() {
+  click.play();
+  setTimeout(() => window.location.href = "letter.html", 300);
+}
+
+function no() {
+  calm.pause();
+  errorBox.style.display = "flex";
+
+  setTimeout(() => {
+    errorBox.style.display = "none";
+    scream.play();
+    jumpscare.style.display = "block";
+    video.currentTime = 0;
+    video.play();
+  }, 1500);
+}
+
+video.addEventListener("ended", () => {
+  jumpscare.style.display = "none";
+
+  setTimeout(() => {
+    heartLoss.style.display = "flex";
+
+    if (heartsLeft > 0) {
+      topHearts.removeChild(topHearts.lastElementChild);
+      heartsLeft--;
+    }
+
+    setTimeout(() => heartLoss.style.display = "none", 1200);
+    calm.play().catch(() => {});
+  }, 150);
+});
+
+document.getElementById("closeBtn").onclick = () => calm.pause();
+</script>
+
+</body>
+</html>
+

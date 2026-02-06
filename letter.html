@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Welcome</title>
+
+<style>
+/* =========================
+   ADJUST THESE FREELY
+   ========================= */
+:root {
+    --card-x: 300px;          /* move envelope left/right */
+    --card-y: 0px;          /* move envelope up/down */
+    --card-scale: 1;        /* envelope scale */
+    --sticker-envelope-size: 110px; /* envelope sticker size */
+    --sticker-letter-size: 120px;   /* letter sticker size */
+}
+
+/* RESET */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(#fff5f9, #ffe6f1);
+    font-family: "Comic Sans MS", "Arial Rounded MT Bold", sans-serif;
+    overflow: hidden;
+}
+
+/* FLOATING HEARTS (LIGHT) */
+.heart {
+    position: fixed;
+    bottom: -10px;
+    font-size: 9px;
+    opacity: 0.35;
+    animation: floatUp linear infinite;
+    pointer-events: none;
+    z-index: 0;
+}
+
+@keyframes floatUp {
+    to {
+        transform: translateY(-110vh);
+        opacity: 0;
+    }
+}
+
+/* STAGE */
+.stage {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+/* SLIDER */
+.slider {
+    display: flex;
+    gap: 5vw;
+    transition: transform 0.9s ease;
+    align-items: center;
+}
+
+/* CARD BASE */
+.card {
+    background: white;
+    border-radius: 30px;
+    box-shadow:
+        0 0 0 5px #ffaad4,
+        0 0 30px rgba(255, 170, 212, 0.7);
+    position: relative;
+}
+
+/* ENVELOPE CARD */
+.envelope {
+    width: min(320px, 80vw);
+    height: min(420px, 90vw);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+
+    transform:
+        translate(var(--card-x), var(--card-y))
+        scale(var(--card-scale));
+
+    /* For fade out */
+    opacity: 1;
+    transition: opacity 0.7s ease;
+}
+
+.envelope.hide {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.envelope img.main {
+    width: 60%;
+    image-rendering: pixelated;
+}
+
+/* LETTER CARD */
+.letter {
+    width: min(560px, 90vw);
+    height: min(420px, 80vh);
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+}
+
+.letter.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* SCROLLABLE LETTER */
+.letter-text {
+    height: 100%;
+    overflow-y: auto;
+    font-size: 17px;
+    line-height: 1.9;
+    color: #ff5fae;
+    text-align: center;
+    white-space: pre-wrap;
+    padding-right: 8px;
+}
+
+/* SCROLLBAR */
+.letter-text::-webkit-scrollbar {
+    width: 6px;
+}
+.letter-text::-webkit-scrollbar-thumb {
+    background: #ffb3d9;
+    border-radius: 10px;
+}
+
+/* STICKERS */
+.sticker-envelope {
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    width: var(--sticker-envelope-size);
+    transform: rotate(12deg);
+    z-index: 5;
+    pointer-events: none;
+}
+
+.sticker-letter {
+    position: absolute;
+    bottom: -20px;
+    left: -20px;
+    width: var(--sticker-letter-size);
+    transform: rotate(-10deg);
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* NEXT BUTTON (CUTER) */
+.next-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 14px 40px;
+    font-size: 18px;
+    color: white;
+    background: linear-gradient(#ffc1e3, #ff7fc8);
+    border: none;
+    border-radius: 999px;
+    box-shadow:
+        0 6px 0 #ff5fae,
+        0 0 15px rgba(255, 127, 200, 0.8);
+    cursor: pointer;
+    z-index: 10;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.next-btn:hover {
+    transform: translateY(2px);
+    box-shadow: 0 4px 0 #ff5fae;
+}
+
+/* MOBILE STACK */
+@media (max-width: 700px) {
+    .slider {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUDIO (CORRECT WAY) -->
+<audio id="music" src="calm.mp3" loop muted></audio>
+<audio id="click" src="click.mp3"></audio>
+
+<div class="stage">
+    <div class="slider" id="slider">
+
+        <!-- ENVELOPE -->
+        <div class="card envelope" id="envelope">
+            <img src="sticker-envelope.png" alt="Envelope sticker" class="sticker-envelope" />
+            <img src="envelope.png" alt="Envelope" class="main" />
+        </div>
+
+        <!-- LETTER -->
+        <div class="card letter" id="letter">
+            <img src="sticker-letter.png" alt="Letter sticker" class="sticker-letter" />
+            <div class="letter-text" id="text"></div>
+        </div>
+
+    </div>
+</div>
+
+<button class="next-btn" onclick="location.href='memories.html'">NEXT</button>
+
+<script>
+const envelope = document.getElementById("envelope");
+const slider = document.getElementById("slider");
+const letter = document.getElementById("letter");
+const text = document.getElementById("text");
+const music = document.getElementById("music");
+const click = document.getElementById("click");
+
+music.volume = 0.6;
+click.volume = 0.4;
+
+/* AUTOPLAY MUTED */
+music.play().catch(() => {});
+
+/* UNMUTE ON FIRST TAP */
+document.addEventListener("click", () => {
+    music.muted = false;
+    music.play();
+}, { once: true });
+
+const message = ` Hello loveyyy 💜 so hehe first and foremost, I would like to greet you a HAPPY HAPPYY VALENTINE LOVE LOVEEEEE HEHEHEHEEH. I still cant believe na dumating tayo sa punto na 'to and It still feels like a dream to me na gusto mo rin pala ako. Thankyou for saying yes to my invitation (wala ka rin choice ih) and thankyou rin for being a part of my life. Simula ng dumating ka I became much more maayos and like mas naging aware ako sa ginagawa ko since gusto ko nga maging mas better for us. For that, I am very very grateful my love hehehe. Thankyou for always being patient with me and for loving me unconditionally kahit na minsan may saltik ako at palatampo (SURI KASELOS IH). Soooo WALA NA AKO MASABI SINCE DAMI KO NA SINASABI SAYO LAGI HEHEHEHEHE AYUN LANG LOLOVE THANKYOU ULIT HEHEHEHE NEXT PAGE MO MUNA BAGO KA UMIYAK HEHEHEHE HAPPY VALENTINESSS!!!!!`;
+
+let i = 0;
+function type() {
+    if (i < message.length) {
+        text.textContent += message[i++];
+        setTimeout(type, 45);
+    }
+}
+
+envelope.addEventListener("click", () => {
+    click.play();
+
+    // Slide left
+    slider.style.transform = "translateX(-20vw)";
+
+    // Show letter
+    letter.classList.add("show");
+
+    // Hide envelope smoothly
+    envelope.classList.add("hide");
+
+    // Start typing after short delay
+    setTimeout(type, 400);
+});
+
+/* HEARTS */
+function heart() {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = "💜";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.animationDuration = (12 + Math.random() * 6) + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 18000);
+}
+setInterval(heart, 1400);
+</script>
+
+</body>
+</html>

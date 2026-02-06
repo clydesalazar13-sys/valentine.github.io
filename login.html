@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cute Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ===== GLOBAL ===== */
+* {
+  box-sizing: border-box;
+  font-family: "Comic Sans MS", "Arial Rounded MT Bold", cursive;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: #ffe6ef;
+  overflow: hidden;
+}
+
+/* ===== FLOATING HEARTS ===== */
+.heart {
+  position: fixed;
+  bottom: -20px;
+  animation: floatUp linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-120vh); opacity: 0; }
+}
+
+/* ===== BIG FRAME ===== */
+.frame {
+  position: absolute;
+  inset: 15px;
+  border: 14px solid #ff7db2;
+  background: #ffd6e7;
+  box-shadow:
+    8px 8px 0 #ff9fc9,
+    -8px -8px 0 #ffb6d5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== LOGIN CARD ===== */
+.login-box {
+  background: #ffeaf3;
+  border: 6px solid #ff8cb8;
+  border-radius: 22px;
+  padding: 30px;
+  width: 90%;
+  max-width: 320px;
+  text-align: center;
+  box-shadow: 6px 6px 0 #ff9fc9;
+}
+
+.login-box h1 {
+  margin-bottom: 18px;
+  color: #ff5c9d;
+  font-size: 22px;
+}
+
+.login-box p {
+  font-size: 14px;
+  color: #ff7db2;
+  margin-bottom: 16px;
+}
+
+/* ===== INPUTS ===== */
+input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  border: 3px solid #ff8cb8;
+  font-size: 14px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #ff5c9d;
+}
+
+/* ===== BUTTON ===== */
+button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 16px;
+  border: none;
+  background: #7ed957;
+  color: #245c1f;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #5dbb3f;
+}
+
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #5dbb3f;
+}
+
+/* ===== ERROR ===== */
+#error {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #ff4d6d;
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND MUSIC -->
+<audio id="bgMusic" autoplay loop>
+  <source src="calm.mp3" type="audio/mpeg">
+</audio>
+
+<!-- CLICK SOUND -->
+<audio id="clickSound">
+  <source src="click.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* FLOATING HEARTS */
+for (let i = 0; i < 30; i++) {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "💗";
+  h.style.left = Math.random() * 100 + "vw";
+  h.style.fontSize = (12 + Math.random() * 18) + "px";
+  h.style.animationDuration = (4 + Math.random() * 6) + "s";
+  document.body.appendChild(h);
+}
+</script>
+
+<div class="frame">
+  <div class="login-box">
+    <h1>HELLO BABY!💜</h1>
+    <p>!LOGIN PLEASE!</p>
+
+    <input id="username" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+
+    <button onclick="login()">Login 💖</button>
+    <div id="error"></div>
+  </div>
+</div>
+
+<script>
+/* ===== CUSTOMIZE THESE ===== */
+const CORRECT_USERNAME = "Phiaya";
+const CORRECT_PASSWORD = "Pogisiclydeatmahalnamahalkosiya";
+
+const clickSound = document.getElementById("clickSound");
+
+function login() {
+  clickSound.play();
+
+  const u = document.getElementById("username").value;
+  const p = document.getElementById("password").value;
+  const error = document.getElementById("error");
+
+  if (u === CORRECT_USERNAME && p === CORRECT_PASSWORD) {
+    error.style.color = "#4CAF50";
+    error.textContent = "Yay! See you inside 💕";
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 900);
+  } else {
+    error.style.color = "#ff4d6d";
+    error.textContent = "Oopsie… try again 💔";
+  }
+}
+</script>
+
+</body>
+</html>
